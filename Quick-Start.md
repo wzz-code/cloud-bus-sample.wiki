@@ -92,4 +92,24 @@ spring:
 
 bug 当前支持向特定服务的所有节点侦听或所有节点发送消息（由Eureka定义）。将来可以添加更多的选择器准则（即，仅数据中心Y中的服务X节点等等。）。在 `/bus/*` actuator 命名空间下还有一些http节点。 目前有两个实现。第一个， `/bus/env`，发送键/值对来更新每个节点的Spring环境。第二个，`/bus/refresh`，将重新加载每个应用程序的配置，就好像他们都在他们的 `/refresh` 端点上 ping。
 
-> Bus starters包括Rabbi和kafka，因为这两个是最常见的实现，但是Spring Cloud Stream非常灵活，并且binder将与 `spring-cloud-bus` 结合使用。
+> Bus starters包括Rabbit和kafka，因为这两个是最常见的实现，但是Spring Cloud Stream非常灵活，并且binder将与 `spring-cloud-bus` 结合使用。
+
+### 使用docker运行RabbitMQ
+
+```
+docker run -d -e RABBITMQ_NODENAME=rabbit --name rabbit -p 15672:15672 -p 5672:5672 rabbitmq:3-management  
+```
+
+打开浏览器并访问：`http://hostname:15672/` ，并使用默认用户guest登录，密码也为guest。可以看到管理页面
+
+#### application.yml
+```yml
+spring:
+  rabbitmq:
+    host: hostname
+    port: 5672
+    username: guest
+    password: guest
+```
+
+运行应用程序 main 方法，可正确连接到rabbitmq
