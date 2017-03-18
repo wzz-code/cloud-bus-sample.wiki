@@ -69,3 +69,52 @@ Spring Cloud Bus 使用 [Spring Cloud Steam](https://cloud.spring.io/spring-clou
 
 #
 
+### 广播您自己的事件
+
+总线可以携带任何类型的 `RemoteApplicationEvent` 事件，但默认传输是JSON，解析器使用前需要知道哪些类型。要注册一个新类型，它需要在 `org.springframework.cloud.bus.event的子包中。
+
+要自定义事件名称，您可以在自定义类上使用 `@JsonTypeName` 或 依赖于使用类的简单名称的默认策略。注意，生产者和消费者都需要访问类定义。
+
+#### 自定义事件
+
+如果你不能或不想为你的自定义事件使用 `org.springframework.cloud.bus.event` 的子包。您必须使用 `@RemoteApplicationEventScan` 指定要扫描 `RemoteApplicationEvent` 类型的事件的包。使用 `@RemoteApplicationEventScan` 指定的包含子包
+
+例如，如果您有一个名为 `FooEvent` 的自定义事件：
+
+```java
+package com.acme;
+
+public class FooEvent extends RemoteApplicationEvent {
+    ...
+}
+```
+
+您可以通过以下方式向解析器注册此事件：
+
+```java
+package com.acme;
+
+@Configuration
+@RemoteApplicationEventScan
+public class BusConfiguration {
+    ...
+}
+```
+
+不指定值，将注册使用 `@RemoteApplicationEventScan` 的类包。 在本例中， `com.acme` 将使用 `BusConfiguration` 的包进行注册。
+
+您还可以使用 `@RemoteApplicationEventScan` 上的值， `basePackages` 或 `basePackageClasses` 属性显式指定要扫描的包。例如：
+
+```java
+package com.acme;
+
+@Configuration
+//@RemoteApplicationEventScan({"com.acme", "foo.bar"})
+//@RemoteApplicationEventScan(basePackages = {"com.acme", "foo.bar", "fizz.buzz"})
+@RemoteApplicationEventScan(basePackageClasses = BusConfiguration.class)
+public class BusConfiguration {
+    ...
+}
+```
+
+上面的 `@RemoteApplicationEventScan` 的所有示例都是等效的，因为 `com.acme` 包将通过在 `@RemoteApplicationEventScan` 上显式指定包来注册。注意，您可以指定要扫描的多个基本软件包。
